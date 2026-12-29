@@ -432,7 +432,7 @@ SelfHub/
 # Development mode (auto-reload with tsx)
 pnpm dev
 
-# Everything CI checks: types, build, tests
+# Type check, build and tests in one command; CI runs the same
 pnpm check
 
 # Type checking
