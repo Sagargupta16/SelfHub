@@ -8,8 +8,7 @@ Personal MCP server that keeps notes, preferences, snippets and tasks in MongoDB
 
 ```
 pnpm install          # also builds (prepare script)
-pnpm typecheck
-pnpm test             # builds, then drives build/index.js over stdio against an in-memory MongoDB
+pnpm check            # type checks, builds, then drives build/index.js over stdio against an in-memory MongoDB
 pnpm dev
 pnpm demo             # three server processes sharing one in-memory MongoDB
 ```

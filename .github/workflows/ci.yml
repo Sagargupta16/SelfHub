@@ -36,19 +36,11 @@ jobs:
       - name: Audit dependencies
         run: pnpm audit --audit-level=high
 
-      - name: Type check
-        run: pnpm typecheck
-
-      - name: Build
-        run: pnpm build
-
-      - name: Verify build output
-        run: test -f build/index.js
-
-      # Spawns build/index.js under the MCP SDK client against mongodb-memory-server
-      - name: Test
+      # Type checks, builds, then spawns build/index.js under the MCP SDK client
+      # against mongodb-memory-server
+      - name: Check
         timeout-minutes: 10
-        run: pnpm test
+        run: pnpm check
 
   docker:
     name: Docker image

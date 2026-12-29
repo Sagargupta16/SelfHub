@@ -49,11 +49,8 @@ jobs:
       - name: Audit dependencies
         run: pnpm audit --audit-level=high
 
-      - name: Type check
-        run: pnpm typecheck
-
-      - name: Test
-        run: pnpm test
+      - name: Check
+        run: pnpm check
 
       # Trusted publishing needs npm 11.5.1 or newer
       - name: Update npm
