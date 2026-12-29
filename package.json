@@ -26,6 +26,7 @@
     "prepare": "pnpm run build",
     "typecheck": "tsc --noEmit && tsc --noEmit -p test",
     "test": "pnpm build && tsx --test test/*.test.ts",
+    "check": "pnpm typecheck && pnpm test",
     "demo": "pnpm build && tsx scripts/demo.ts",
     "seed": "tsx src/seed.ts",
     "clean": "node -e \"require('node:fs').rmSync('build',{recursive:true,force:true})\"",

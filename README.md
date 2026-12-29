@@ -432,6 +432,9 @@ SelfHub/
 # Development mode (auto-reload with tsx)
 pnpm dev
 
+# Type check, build and tests in one command; CI runs the same
+pnpm check
+
 # Type checking
 pnpm typecheck
 
@@ -448,7 +451,7 @@ pnpm demo
 pnpm clean
 ```
 
-CI runs `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm audit --audit-level=high`, `pnpm typecheck`, `pnpm build` and `pnpm test` on every push and pull request, and builds the Docker image and checks that it answers an MCP `initialize` over stdio.
+CI runs `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm audit --audit-level=high` and `pnpm check` on every push and pull request, and builds the Docker image and checks that it answers an MCP `initialize` over stdio.
 
 ### Tests
 
