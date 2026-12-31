@@ -194,14 +194,14 @@ SelfHub needs one it can reach. If `mongodb://localhost/selfhub` already works f
 docker compose up -d mongo
 ```
 
-Run it in the `SelfHub` folder. You get MongoDB on `localhost:27017`, open to your own machine only, with its data in the `selfhub-data` volume. If a local `mongod` already uses port 27017, stop it first.
+Run it in the `SelfHub` folder, after the `git clone` under [The Server](#the-server). You get MongoDB on `localhost:27017`, open to your own machine only, with its data in the `selfhub-data` volume. If a local `mongod` already uses port 27017, stop it first.
 
 </details>
 
 <details>
 <summary><b>Use another one</b></summary>
 
-[Install MongoDB](https://www.mongodb.com/docs/manual/installation/), or use one that runs somewhere else. Put its connection string in `MONGODB_URI` in the commands below. The last part of the string is the name of the database.
+[Install MongoDB](https://www.mongodb.com/docs/manual/installation/), or use one that runs somewhere else. Put its connection string in `MONGODB_URI` in the commands below, with quotes around it (`--env "MONGODB_URI=<your connection string>"`), because `?` and `&` mean something to the shell. The database name is the part after the host and before any `?`. Without one, MongoDB uses `test`.
 
 </details>
 
@@ -400,7 +400,7 @@ With Docker: `docker compose run --rm -T selfhub build/seed.js`. It deletes in t
 <details>
 <summary><b>The client says that SelfHub failed to connect</b></summary>
 
-Most often MongoDB is not running. The server waits 30 seconds for it, then stops. Start it by hand to see the reason:
+Most often MongoDB is not running. The server waits 30 seconds for it, then stops. Start it by hand to see the reason. If your client's config has another `MONGODB_URI` than the default, set the same one in your shell first:
 
 ```bash
 node /absolute/path/to/SelfHub/build/index.js
