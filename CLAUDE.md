@@ -17,6 +17,8 @@ The first test run downloads `mongod`. The server speaks MCP on stdio, so curl c
 
 `pnpm seed` and `pnpm quick-start` delete every memory and context in `MONGODB_URI` (default `mongodb://localhost:27017/selfhub`) before loading the samples.
 
+`python scripts/build_pictures.py` draws the pictures of the README (`docs/readme/*.svg`), never edit those by hand. It checks the commands, tool names and some stored texts and answers against `src/`, `scripts/demo.ts`, `package.json` and `README.md`, and stops when one of those no longer matches. It does not check the alt texts in `README.md`.
+
 ## Not visible in the code
 
 - Not on npm or the MCP Registry yet (checked 2026-12-29). `release.yml` publishes on a `v*` tag, but the first npm release has to be published by hand before the trusted publisher can be added (README, Development).
