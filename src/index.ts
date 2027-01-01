@@ -241,6 +241,25 @@ const { version } = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf8")
 ) as { version: string };
 
+// Tool arguments are not checked against inputSchema. An ID that is an object would
+// reach MongoDB as a query operator and match records nobody named.
+function requireString(value: unknown, name: string): string {
+  if (typeof value !== "string") throw new Error(`${name} must be a string`);
+  return value;
+}
+
+function optionalString(value: unknown, name: string): string | undefined {
+  return value === undefined || value === null ? undefined : requireString(value, name);
+}
+
+function optionalStrings(value: unknown, name: string): string[] | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (!Array.isArray(value) || !value.every((v) => typeof v === "string")) {
+    throw new Error(`${name} must be an array of strings`);
+  }
+  return value;
+}
+
 /**
  * Create and configure the MCP server
  */
@@ -285,7 +304,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             tags: (args.tags as string[]) || [],
             importance: ((args.importance as number) || 3) as 1 | 2 | 3 | 4 | 5,
           },
-          contextId: args.contextId as string | undefined,
+          contextId: optionalString(args.contextId, "contextId"),
         });
 
         return {
@@ -313,7 +332,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case "retrieve_memory": {
-        const memory = await memoryService.retrieveMemory(args.id as string);
+        const memory = await memoryService.retrieveMemory(requireString(args.id, "id"));
         if (!memory) {
           throw new Error(`Memory not found: ${args.id}`);
         }
@@ -333,7 +352,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           type: args.type as any,
           category: args.category as any,
           tags: args.tags as string[],
-          contextId: args.contextId as string,
+          contextId: optionalString(args.contextId, "contextId"),
           limit: args.limit as number,
           offset: args.offset as number,
         });
@@ -400,7 +419,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case "delete_memory": {
-        const success = await memoryService.deleteMemory(args.id as string);
+        const success = await memoryService.deleteMemory(requireString(args.id, "id"));
         return {
           content: [
             {
@@ -420,7 +439,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           type: args.type as any,
           description: args.description as string,
           tags: args.tags as string[],
-          memoryIds: args.memoryIds as string[] | undefined,
+          memoryIds: optionalStrings(args.memoryIds, "memoryIds"),
         });
 
         return {
@@ -446,7 +465,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case "activate_context": {
-        const context = await contextService.activateContext(args.id as string);
+        const context = await contextService.activateContext(requireString(args.id, "id"));
         if (!context) {
           throw new Error(`Context not found: ${args.id}`);
         }
