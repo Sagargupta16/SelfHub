@@ -78,7 +78,8 @@ export class MongoDBStorage {
     }
 
     async deleteMemory(id: string): Promise<boolean> {
-        const result = await MemoryModel.deleteOne({ _id: id });
+        // $eq: an id that is not a string is an error, never a query that matches others
+        const result = await MemoryModel.deleteOne({ _id: { $eq: id } });
         if (result.deletedCount === 0) return false;
 
         // Keep context memory counts honest
