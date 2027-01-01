@@ -370,7 +370,7 @@ Checked on 2026-12-31 on Windows: Claude Code 2.1.358 connected to the server. C
 
 - **Where it is**: in the `memories` and `contexts` collections of the database that `MONGODB_URI` names. SelfHub sends it nowhere else. Your AI client reads what it asks for, as with everything you type.
 - **It is plain text.** SelfHub does not encrypt it, so do not store passwords or keys.
-- **Set `MONGODB_URI` in the client's config**, as in the examples. A `.env` file in the `SelfHub` folder is only read when the server starts in that folder. Claude Code starts it in the project you work in: if that project has a `.env` with its own `MONGODB_URI`, SelfHub would use that database. A value in the client's config always wins. Without any value, it is `mongodb://localhost:27017/selfhub`.
+- **Set `MONGODB_URI` in the client's config**, as in the examples. Without it, SelfHub reads `.env` in its own folder, wherever the client starts it. It never reads the `.env` of the project you work in. A value in the client's config always wins. Without any value, it is `mongodb://localhost:27017/selfhub`, and the server says so in its log.
 
 <details>
 <summary><b>Sample data, for an empty database only</b></summary>
@@ -406,7 +406,7 @@ Most often MongoDB is not running. The server waits 30 seconds for it, then stop
 node /absolute/path/to/SelfHub/build/index.js
 ```
 
-`Connected to MongoDB` and `Available tools: 9` mean that it works (stop it with `Ctrl+C`). `MongoDB connection error` means that nothing answers at `MONGODB_URI`. `Cannot find module` means that the path is wrong or the build is missing: run `pnpm build`.
+`Connected to MongoDB` and `Available tools: 9` mean that it works (stop it with `Ctrl+C`). `MONGODB_URI is not set` means that it uses the default address. `MongoDB connection error` means that nothing answers at `MONGODB_URI`. `Cannot find module` means that the path is wrong or the build is missing: run `pnpm build`.
 
 </details>
 
@@ -476,7 +476,7 @@ pnpm check
 | `pnpm clean`, `pnpm reset` | Deletes `build/`; `reset` also builds again |
 | `pnpm seed`, `pnpm quick-start` | Loads the sample data. **Both delete everything in the database first.** |
 
-`pnpm dev`, `pnpm start` and `pnpm seed` run in the repo folder, so they read `.env` there. Make one with `cp .env.example .env`. The server waits for MCP messages on stdin: to talk to it you need an MCP client.
+`pnpm dev`, `pnpm start` and `pnpm seed` read `.env` in the repo folder. Make one with `cp .env.example .env`. The server waits for MCP messages on stdin: to talk to it you need an MCP client.
 
 </details>
 

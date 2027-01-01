@@ -6,6 +6,7 @@
 - Add `pnpm demo`: three separate server processes (Claude Desktop, Claude Code, VS Code) share one in-memory MongoDB; what one stores, the others recall
 - Add a `Dockerfile` and `docker-compose.yml` (MongoDB 8 plus the server), with a CI job that builds the image and checks the `initialize` reply over stdio
 - Prepare npm and MCP Registry publishing: `bin`, `files`, `mcpName` and `engines` in `package.json`, `server.json`, and a tag-triggered `release.yml` that publishes with npm trusted publishing and GitHub OIDC
+- Fix the server reading `.env` from the folder it is started in. An MCP client starts it in the project that is open, so without a `MONGODB_URI` in the client's config it used the database of that project's `.env`. It now reads only the `.env` in its own folder, and says on stderr when it falls back to the default address. If you relied on a `.env` in another folder, put `MONGODB_URI` in the client's config
 - Fix the first `search_memories` call on a new database failing with "text index required for $text query": indexes are now built before the server accepts calls
 - Fix `search_memories` filters (category, type, tags) running on the top 100 text hits instead of inside the query, which could drop matching memories; results now carry the MongoDB `textScore` as `score`
 - Fix `delete_memory` leaving the deleted ID in every context, which inflated `memoryCount`
