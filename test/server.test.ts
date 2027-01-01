@@ -226,3 +226,32 @@ test("two clients on the same database share memories", async () => {
   assert.equal(r.data.total, 1);
   assert.equal(r.data.results[0].content, "I prefer pnpm over npm");
 });
+
+test("a tool rejects an ID that is not a string", async () => {
+  const hub = await freshHub();
+  const id = await store(hub, { content: "Nobody named this one" });
+  const ctx = await hub.call("create_context", { name: "Proj", type: "project" });
+  const query = { $ne: null };
+
+  const calls: Array<[string, Record<string, unknown>]> = [
+    ["retrieve_memory", { id: query }],
+    ["delete_memory", { id: query }],
+    ["activate_context", { id: query }],
+    ["store_memory", { content: "x", contextId: query }],
+    ["list_memories", { contextId: query }],
+    ["create_context", { name: "Other", type: "project", memoryIds: [query] }],
+    ["create_context", { name: "Other", type: "project", memoryIds: id }],
+  ];
+  for (const [name, args] of calls) {
+    const r = await hub.call(name, args);
+    assert.equal(r.isError, true, `${name} ${JSON.stringify(args)}: ${JSON.stringify(r.data)}`);
+    assert.match(r.data.message, /must be (a string|an array of strings)/);
+  }
+
+  const contexts = await hub.call("list_contexts", {});
+  assert.deepEqual(
+    contexts.data.contexts.map((c: { id: string; active: boolean; memoryCount: number }) => [c.id, c.active, c.memoryCount]),
+    [[ctx.data.context.id, false, 0]]
+  );
+  assert.equal((await hub.call("get_stats")).data.totalMemories, 1);
+});

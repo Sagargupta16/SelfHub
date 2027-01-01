@@ -1,15 +1,23 @@
+import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import { MemoryModel, ContextModel } from './schemas.js';
 
-// Load environment variables from .env file
+// Read .env from SelfHub's own folder only: an MCP client starts the server in the
+// project that is open, and that project's .env can name another database
 // quiet: stdout is the MCP JSON-RPC channel, so dotenv must not log to it
-dotenv.config({ quiet: true });
+dotenv.config({ path: fileURLToPath(new URL('../../.env', import.meta.url)), quiet: true });
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/selfhub';
+const DEFAULT_URI = 'mongodb://localhost:27017/selfhub';
+const MONGODB_URI = process.env.MONGODB_URI || DEFAULT_URI;
 
 
 export async function connectDatabase(): Promise<void> {
+  if (!process.env.MONGODB_URI) {
+    console.error(
+      `MONGODB_URI is not set, using ${DEFAULT_URI}. Set it in the config of your MCP client, or in .env in the SelfHub folder.`
+    );
+  }
   try {
     await mongoose.connect(MONGODB_URI);
     // Build indexes before serving: on a new database the first search_memories
